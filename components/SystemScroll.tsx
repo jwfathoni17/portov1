@@ -11,6 +11,7 @@ export default function SystemScroll() {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [images, setImages] = useState<HTMLImageElement[]>([]);
     const [isLoaded, setIsLoaded] = useState(false);
+    const [loadProgress, setLoadProgress] = useState(0);
     const [scrollFraction, setScrollFraction] = useState(0);
 
     const { scrollYProgress } = useScroll({
@@ -30,6 +31,7 @@ export default function SystemScroll() {
         const loadImages = async () => {
             const loadedImages: HTMLImageElement[] = [];
             let loadedCount = 0;
+            setLoadProgress(0);
 
             for (let i = 1; i <= FRAME_COUNT; i++) {
                 const img = new Image();
@@ -56,6 +58,7 @@ export default function SystemScroll() {
                             }
                         }
 
+                        setLoadProgress(Math.round((loadedCount / FRAME_COUNT) * 100));
                         if (loadedCount === FRAME_COUNT) {
                             setImages(loadedImages);
                             setIsLoaded(true);
@@ -132,9 +135,20 @@ export default function SystemScroll() {
                 />
 
                 {!isLoaded && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black z-50">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black z-50 gap-6">
                         <div className="text-cyan-400 font-syncopate uppercase tracking-widest text-sm glitch-text" data-text="SYSTEM INITIALIZING...">
                             SYSTEM INITIALIZING...
+                        </div>
+                        <div className="w-64 flex flex-col items-center gap-2">
+                            <div className="w-full h-[2px] bg-cyan-900/50 rounded-full overflow-hidden">
+                                <div
+                                    className="h-full bg-cyan-400 transition-all duration-150 ease-out"
+                                    style={{ width: `${loadProgress}%` }}
+                                />
+                            </div>
+                            <span className="text-cyan-400/70 font-inter text-xs tracking-[0.3em]">
+                                {loadProgress}%
+                            </span>
                         </div>
                     </div>
                 )}
